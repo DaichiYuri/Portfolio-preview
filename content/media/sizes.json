@@ -1,0 +1,38 @@
+{
+  "/media/brats1.webp": {
+    "width": 1600,
+    "height": 442
+  },
+  "/media/brats2.webp": {
+    "width": 559,
+    "height": 353
+  },
+  "/media/brats3.webp": {
+    "width": 785,
+    "height": 426
+  },
+  "/media/butterfly-effect.webp": {
+    "width": 640,
+    "height": 449
+  },
+  "/media/currys-paradox.webp": {
+    "width": 300,
+    "height": 168
+  },
+  "/media/lits.webp": {
+    "width": 1049,
+    "height": 265
+  },
+  "/media/sih.webp": {
+    "width": 1600,
+    "height": 900
+  },
+  "/media/smart_covid.webp": {
+    "width": 1281,
+    "height": 385
+  },
+  "/media/virtual_workspace.webp": {
+    "width": 927,
+    "height": 525
+  }
+}

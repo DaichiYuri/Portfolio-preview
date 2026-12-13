@@ -1,0 +1,14 @@
+---
+title: Code Impact Analyzer
+context: Citi Hackathon 2026
+year: "2026"
+kind: hackathon
+order: 2
+summary: A GraphRAG pipeline over a Neo4j code graph that shows which upstream services and classes a Java change affects.
+tags: [Tree-sitter, Neo4j, Cypher, MCP, GraphRAG, Ollama, Qwen, Jina Embeddings]
+---
+
+- Parsed codebases with **Tree-sitter** and modelled AST, function-call, data-flow and control-flow relationships in **Neo4j**.
+- Built an **MCP/Cypher** interface and a hybrid **GraphRAG** pipeline that combines graph traversal with vector search over AST nodes.
+- Used **Ollama** with **Qwen** and **Jina Embeddings** for local semantic retrieval and agent-driven code impact analysis.
+- Demonstrated analysis of the upstream services and classes affected by changes to Java source files.

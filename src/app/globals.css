@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Tokens ─────────────────────────
+   Phase colours (--sky-*, --paper, --ink, --muted, --accent, --glow) are
+   injected per [data-phase] from src/lib/phases.ts. Everything below reads them. */
+@theme {
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-jp: "Daichi", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-paper: var(--paper);
+}
+
+:root {
+  --panel-alpha: 86%;
+  --radius-paint: 18px 22px 16px 24px / 22px 16px 24px 18px; /* slightly hand-cut corners */
+  --line: color-mix(in oklab, var(--ink) 18%, transparent);
+  --shadow-soft: 0 1px 0 color-mix(in oklab, var(--ink) 6%, transparent), 0 18px 40px -22px color-mix(in oklab, var(--ink) 45%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  background: var(--paper);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper / canvas grain over everything (works without WebGL). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  background-image: var(--paper-tex);
+  background-size: 256px;
+  mix-blend-mode: overlay;
+  opacity: 0.32;
+}
+html.resume-mode body::after { display: none; }
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 60;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+.muted { color: var(--muted); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only:not(:focus):not(:active) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: 10px;
+  transition: top 0.2s var(--ease-out);
+}
+.skip-link:focus { top: 1rem; }
+
+/* ───────────────────────── Surfaces ───────────────────────── */
+.panel {
+  background: color-mix(in oklab, var(--paper) var(--panel-alpha), transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-paint);
+  box-shadow: var(--shadow-soft);
+}
+.sky { background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 55%, var(--sky-bottom)); }
+
+/* The home page: one continuous painted day as a CSS gradient (no-WebGL fallback). */
+.day-sky {
+  background: linear-gradient(to bottom,
+    #b7a3d8 0%, #ffd8b5 12%,
+    #cde1ee 18%, #fbeedd 27%,
+    #5ea6df 31%, #f4ecd8 44%,
+    #77b2d6 48%, #f4dcae 60%,
+    #e7a159 64%, #e2765a 74%,
+    #785891 78%, #94546a 84%,
+    #101740 90%, #070b22 100%);
+}
+html.webgl .day-sky { background: transparent; }
+
+/* ───────────────────────── Buttons (shadcn, restyled) ───────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.6rem 1.25rem;
+  font: 600 0.95rem/1 var(--font-sans); letter-spacing: 0.01em;
+  border-radius: 14px 16px 13px 17px / 16px 13px 17px 14px;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), background-color 0.2s;
+}
+.btn:hover { transform: translateY(-1px); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: radial-gradient(120% 140% at 30% 20%, color-mix(in oklab, var(--accent) 82%, white), var(--accent) 60%);
+  color: var(--accent-ink);
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, black 18%, transparent), 0 10px 22px -12px var(--accent);
+}
+.btn-ghost {
+  background: color-mix(in oklab, var(--paper) 70%, transparent);
+  color: var(--ink);
+  border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.btn-ghost:hover { background: var(--paper); }
+.btn-quiet { background: transparent; color: var(--ink); padding-inline: 0.6rem; }
+.btn-sm { min-height: 2.25rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; }
+.btn-icon { width: 2.75rem; padding: 0; }
+
+/* Switch (résumé mode) */
+.switch {
+  position: relative; width: 2.6rem; height: 1.5rem; flex: none;
+  border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent);
+  background: color-mix(in oklab, var(--paper) 60%, transparent);
+  cursor: pointer; transition: background-color 0.2s;
+}
+.switch[data-state="checked"] { background: var(--accent); border-color: var(--accent); }
+.switch-thumb {
+  display: block; width: 1.05rem; height: 1.05rem; border-radius: 999px;
+  background: var(--ink); transform: translateX(0.18rem); transition: transform 0.2s var(--ease-out);
+}
+.switch[data-state="checked"] .switch-thumb { background: var(--accent-ink); transform: translateX(1.2rem); }
+
+/* Dialog / Sheet */
+.dialog-overlay { position: fixed; inset: 0; z-index: 80; background: rgb(10 8 24 / 0.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.dialog-content {
+  position: fixed; z-index: 81; inset: 0; margin: auto;
+  width: min(96vw, 1200px); height: min(94dvh, 980px);
+  display: grid; grid-template-rows: 1fr auto; gap: 0.75rem; padding: 1rem;
+  color: #f7efe8;
+}
+.dialog-close { position: absolute; top: 0.75rem; right: 0.75rem; --paper: #241c3a; --ink: #f7efe8; }
+.sheet-content {
+  position: fixed; z-index: 81; top: 0; right: 0; bottom: 0; width: min(86vw, 360px);
+  background: var(--paper); padding: 4.5rem 1.5rem 1.5rem; box-shadow: -20px 0 60px -30px rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-overlay[data-state="open"] { animation: fade-in 0.3s var(--ease-out); }
+  .dialog-content[data-state="open"] { animation: dolly-in 0.6s var(--ease-out); }
+  .sheet-content[data-state="open"] { animation: slide-in 0.35s var(--ease-out); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes dolly-in { from { opacity: 0; transform: scale(0.92) translateY(12px); } }
+@keyframes slide-in { from { transform: translateX(100%); } }
+
+/* ───────────────────────── Placeholders ───────────────────────── */
+mark.todo {
+  display: inline-block; margin: 0.25rem 0;
+  padding: 0.35rem 0.65rem; border-radius: 8px;
+  background: repeating-linear-gradient(-45deg, #fff1a8, #fff1a8 10px, #ffe88a 10px, #ffe88a 20px);
+  color: #3a2a00; border: 1px dashed #8a6a00; font-size: 0.9rem; line-height: 1.4;
+}
+mark.todo-inline { display: inline; padding: 0.05rem 0.35rem; font-size: 0.75rem; white-space: nowrap; }
+html.resume-mode mark.todo, .print-hide-todo mark.todo { outline: none; }
+@media print { mark.todo { display: none; } }
+
+/* ───────────────────────── Prose (blog, pulps, projects) ───────────────────────── */
+.prose { max-width: 68ch; font-size: 1.125rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1.15em; }
+.prose h2 { font-size: 1.7rem; margin-top: 2em; }
+.prose h3 { font-size: 1.3rem; margin-top: 1.6em; }
+.prose ul { list-style: none; padding-left: 0; }
+.prose ul > li { position: relative; padding-left: 1.4em; }
+.prose ul > li + li { margin-top: 0.55em; }
+.prose ul > li::before { content: ""; position: absolute; left: 0.2em; top: 0.72em; width: 0.45em; height: 0.45em; border-radius: 50% 40% 55% 45%; background: var(--accent); }
+.prose strong { font-weight: 650; }
+.prose hr { border: 0; text-align: center; margin: 2.5em 0; }
+.prose hr::after { content: "✦  ✦  ✦"; color: var(--muted); letter-spacing: 0.5em; }
+.prose img { border-radius: var(--radius-paint); }
+.reader { font-family: var(--font-display); font-variation-settings: "SOFT" 30, "opsz" 18; font-size: 1.22rem; line-height: 1.8; }
+.reader > p:first-of-type::first-letter { float: left; font-size: 3.4em; line-height: 0.9; padding: 0.06em 0.12em 0 0; color: var(--accent); }
+
+.video { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-paint); overflow: hidden; background: #111; }
+.video iframe, .video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.video-facade { color: #fff; text-decoration: none; }
+.video-play { position: absolute; inset: 0; margin: auto; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; border-radius: 999px; background: rgb(0 0 0 / 0.65); font-size: 1.6rem; }
+.video-label { position: absolute; left: 1rem; bottom: 0.8rem; background: rgb(0 0 0 / 0.65); padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.9rem; }
+
+/* Tags */
+.tag { display: inline-block; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+
+/* ───────────────────────── Journey lanterns ───────────────────────── */
+.lantern-dot {
+  width: 0.9rem; height: 1.1rem; flex: none; margin-top: 0.3rem;
+  border-radius: 45% 45% 40% 40%;
+  background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--glow) 40%, white), var(--glow) 55%, color-mix(in oklab, var(--glow) 60%, #7a2d00));
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 0.6s var(--ease-out), filter 0.6s;
+  filter: saturate(0.4) brightness(0.85);
+}
+.lantern[data-lit="true"] .lantern-dot, .lantern:hover .lantern-dot, .lantern:focus-within .lantern-dot {
+  filter: none; box-shadow: 0 0 18px 4px color-mix(in oklab, var(--glow) 70%, transparent);
+}
+/* Without JS every blurb is visible; with JS they open on hover/focus/click. */
+html.js .lantern-blurb { display: none; }
+html.js .lantern[data-open="true"] .lantern-blurb { display: block; }
+@media (hover: hover) { html.js .lantern:hover .lantern-blurb { display: block; } }
+
+/* Vertical 大地 accent */
+@font-face { font-family: "Daichi"; src: var(--daichi-font) format("woff2"); font-display: swap; }
+.daichi { writing-mode: vertical-rl; font-family: var(--font-jp); letter-spacing: 0.3em; }
+
+/* ───────────────────────── Motion preferences ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+.reveal { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.resume-mode) .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+  html.js:not(.resume-mode) .reveal.is-in { opacity: 1; transform: none; }
+}
+
+/* Résumé mode: plain reading, no painted sky */
+html.resume-mode .day-sky, html.resume-mode .sky { background: var(--paper); }
+html.resume-mode .panel { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+html.resume-mode section[data-phase], html.resume-mode [data-phase] > .sky { background: var(--paper); }
+
+/* ───────────────────────── /resume: plain, ATS- and print-friendly ───────────────────────── */
+.resume { background: #f3efe9; --ink: #151515; --muted: #444; --accent: #1f4f7a; --accent-ink: #fff; --paper: #fff; }
+.resume h2 { font: 700 0.85rem/1.2 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; margin: 1.8rem 0 0.6rem; padding-bottom: 0.3rem; border-bottom: 1.5px solid #151515; }
+.resume h3 { font: 650 1.02rem/1.35 var(--font-sans); letter-spacing: 0; }
+.resume .r-item { margin-top: 0.9rem; break-inside: avoid; }
+.resume .r-date { font-size: 0.88rem; color: #444; }
+.resume ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.3rem; }
+.resume li { margin-top: 0.2rem; }
+.resume a { color: #1f4f7a; }
+@media print {
+  @page { margin: 14mm 14mm; }
+  header[data-phase], footer[data-phase], .skip-link { display: none !important; }
+  body::after { display: none; }
+  body, .resume { background: #fff !important; font-size: 10.5pt; }
+  .resume { padding: 0 !important; }
+  a { text-decoration: none; color: #151515 !important; }
+}
+
+/* ───────────────────────── Frames, islets, books ───────────────────────── */
+.frame {
+  padding: 10px;
+  background: linear-gradient(135deg, #8a5a2b, #c99a5b 30%, #7a4a20 55%, #b9884a 80%, #6b3e18);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25), 0 22px 36px -20px rgb(40 15 0 / 0.65);
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+.frame img { display: block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2); background: #f6efe3; }
+.frame:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25), 0 30px 46px -22px rgb(40 15 0 / 0.7); }
+.islet-art {
+  background:
+    radial-gradient(60% 30% at 50% 62%, #6f9a5a 0 60%, transparent 61%),
+    radial-gradient(42% 46% at 50% 70%, #8b6b56 0 60%, transparent 61%),
+    radial-gradient(30% 20% at 30% 30%, rgb(255 255 255 / 0.8) 0 50%, transparent 52%),
+    radial-gradient(24% 16% at 70% 25%, rgb(255 255 255 / 0.65) 0 50%, transparent 52%),
+    linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+}
+.book-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: linear-gradient(to bottom, var(--accent), color-mix(in oklab, var(--accent) 50%, black)); }
+
+/* ───────────────────────── The 3D stage ───────────────────────── */
+.sky-canvas { z-index: 0; opacity: 0; transition: opacity 1.4s var(--ease-out); }
+html.webgl .sky-canvas { opacity: 1; }
+main.day-sky > section { z-index: 1; }
+html.webgl main.day-sky > section .panel { --panel-alpha: 80%; }
+
+/* ───────────────────────── Brush-wipe page transition ─────────────────────────
+   React's <ViewTransition name="page"> snapshots the old page; the new one is revealed
+   behind a painted stroke that sweeps across (mask = public/textures/brush-wipe.svg). */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(page) { animation: none; }
+::view-transition-new(page) {
+  -webkit-mask-image: var(--brush-mask);
+  mask-image: var(--brush-mask);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: brush-wipe 0.85s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes brush-wipe {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Contact links: a trace runs in from the left as night falls (echoes the PCB constellations) */
+[data-constellation-target] { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-constellation-target]::before {
+    content: ""; position: absolute; right: 100%; top: 50%; height: 2px; width: 0;
+    background: linear-gradient(to left, var(--glow), transparent);
+    transition: width 1.2s var(--ease-out) 0.3s;
+  }
+  html.js [data-constellation-target].is-in::before { width: min(8vw, 120px); }
+}
+/* Keep the fixed header above the wiping page (it would otherwise sit in the root layer, beneath it). */
+header[data-phase] { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 2; animation: none; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+/* Static painted hero (rendered from the scene by scripts/render-hero.mjs) */
+.hero-still { position: absolute; inset: 0; z-index: 0; transition: opacity 1.4s var(--ease-out); }
+.hero-still img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.hero-still::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, #cde1ee); } /* melts into morning */
+html.webgl .hero-still { opacity: 0; }
+html.resume-mode .hero-still { display: none; }
